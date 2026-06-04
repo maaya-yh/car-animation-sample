@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Car Animation Sample</title>
+    <style>
+      :root {
+        --navy-950: #06111f;
+        --navy-900: #091a31;
+        --navy-800: #0e2746;
+        --blue-500: #1f8cff;
+        --cyan-300: #74e8ff;
+        --road: #07101c;
+        --road-line: #62dcff;
+        --text: #eef8ff;
+        --muted: #a8c4d8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--navy-950);
+      }
+
+      .first-view {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        display: grid;
+        align-items: center;
+        background:
+          linear-gradient(116deg, transparent 0%, rgba(31, 140, 255, 0.14) 39%, transparent 66%),
+          linear-gradient(180deg, rgba(116, 232, 255, 0.08) 0%, transparent 42%),
+          linear-gradient(180deg, #071b34 0%, var(--navy-900) 48%, var(--navy-950) 100%);
+      }
+
+      .first-view::before {
+        position: absolute;
+        content: "";
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(116, 232, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(116, 232, 255, 0.08) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 72%);
+        animation: grid-drift 16s linear infinite;
+      }
+
+      .first-view::after {
+        position: absolute;
+        content: "";
+        left: 0;
+        right: 0;
+        bottom: 26%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(116, 232, 255, 0.65), transparent);
+        box-shadow: 0 0 32px rgba(116, 232, 255, 0.42);
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        padding-bottom: 18vh;
+      }
+
+      .hero-content h1 {
+        max-width: 820px;
+        margin: 0;
+        font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+        line-height: 1.02;
+        letter-spacing: 0;
+        text-shadow: 0 0 28px rgba(31, 140, 255, 0.28);
+      }
+
+      .hero-content p {
+        max-width: 610px;
+        margin: 24px 0 0;
+        font-size: clamp(1rem, 2vw, 1.2rem);
+        line-height: 1.8;
+        color: var(--muted);
+      }
+
+      .road-stage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: min(34vh, 260px);
+        z-index: 3;
+      }
+
+      .road {
+        position: absolute;
+        inset: auto 0 0;
+        height: 58%;
+        z-index: 1;
+        background:
+          linear-gradient(180deg, rgba(31, 140, 255, 0.22), transparent 26%),
+          var(--road);
+        box-shadow:
+          0 -1px 0 rgba(116, 232, 255, 0.82),
+          0 -18px 46px rgba(31, 140, 255, 0.24);
+      }
+
+      .road::before {
+        position: absolute;
+        content: "";
+        inset: 38% 0 auto;
+        height: 7px;
+        background-image: repeating-linear-gradient(
+          90deg,
+          var(--road-line) 0 76px,
+          transparent 76px 144px
+        );
+        filter: drop-shadow(0 0 8px rgba(116, 232, 255, 0.88));
+        animation: road-lines 0.95s linear infinite;
+      }
+
+      .road::after {
+        position: absolute;
+        content: "";
+        inset: 0;
+        background-image:
+          linear-gradient(90deg, rgba(116, 232, 255, 0.09) 1px, transparent 1px),
+          linear-gradient(rgba(116, 232, 255, 0.06) 1px, transparent 1px);
+        background-size: 88px 100%, 100% 38px;
+        opacity: 0.8;
+        animation: road-grid 1.6s linear infinite;
+      }
+
+      .car-lane {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 51%;
+        height: clamp(92px, 15vw, 150px);
+        z-index: 2;
+        animation: drive-across 5.8s cubic-bezier(0.42, 0, 0.18, 1) infinite;
+      }
+
+      .car-wrap {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: clamp(54px, 7vw, 86px);
+        animation: car-bounce 0.52s ease-in-out infinite;
+        transform-origin: center bottom;
+      }
+
+      .car {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter:
+          drop-shadow(0 0 14px rgba(116, 232, 255, 0.36))
+          drop-shadow(0 22px 20px rgba(0, 0, 0, 0.42));
+      }
+
+      .wheel-spin {
+        position: absolute;
+        bottom: 4%;
+        width: 18%;
+        aspect-ratio: 1;
+        border: 1px solid rgba(116, 232, 255, 0.92);
+        border-top-color: rgba(31, 140, 255, 0.14);
+        border-radius: 50%;
+        box-shadow: 0 0 16px rgba(116, 232, 255, 0.52);
+        animation: spin 0.55s linear infinite;
+      }
+
+      .wheel-spin.front {
+        right: 7%;
+      }
+
+      .wheel-spin.back {
+        left: 8.2%;
+      }
+
+      .ground-shadow {
+        position: absolute;
+        left: 50%;
+        bottom: -7%;
+        width: 74%;
+        height: 16px;
+        background: rgba(31, 140, 255, 0.32);
+        border-radius: 999px;
+        filter: blur(10px);
+        transform: translateX(-50%);
+      }
+
+      @keyframes drive-across {
+        0% {
+          transform: translateX(-38vw);
+        }
+        10% {
+          transform: translateX(-8vw);
+        }
+        55% {
+          transform: translateX(33vw);
+        }
+        90% {
+          transform: translateX(84vw);
+        }
+        100% {
+          transform: translateX(118vw);
+        }
+      }
+
+      @keyframes car-bounce {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-0.2deg);
+        }
+        50% {
+          transform: translateY(-4px) rotate(0.25deg);
+        }
+      }
+
+      @keyframes road-lines {
+        to {
+          background-position-x: -132px;
+        }
+      }
+
+      @keyframes road-grid {
+        to {
+          background-position: -88px 0, 0 38px;
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes grid-drift {
+        to {
+          background-position: 72px 72px, 72px 72px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hero-content {
+          width: min(100% - 28px, 1120px);
+          padding-bottom: 26vh;
+        }
+
+        .hero-content p {
+          margin-top: 18px;
+        }
+
+        .road-stage {
+          height: 30vh;
+        }
+
+        .car-lane {
+          bottom: 51%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="first-view" aria-label="車のアニメーションサンプル">
+      <section class="hero-content">
+        <h1>Knowledge to Intelligence<br>and Innovation</h1>
+        <p>知識を知恵に変え、社会の変革に貢献する</p>
+      </section>
+
+      <div class="road-stage" aria-hidden="true">
+        <div class="car-lane">
+          <div class="car-wrap">
+            <div class="ground-shadow"></div>
+            <img class="car" src="car-icon.png" alt="">
+            <span class="wheel-spin back"></span>
+            <span class="wheel-spin front"></span>
+          </div>
+        </div>
+        <div class="road"></div>
+      </div>
+    </main>
+  </body>
+</html>
